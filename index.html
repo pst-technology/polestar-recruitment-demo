@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="my">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>အလုပ်ခန့်အပ်မှု နမူနာ · Polestar Services</title>
+<style>
+:root{font-family:"Myanmar Sangam MN","Noto Sans Myanmar",system-ui,sans-serif;color:#222b39;background:#f2f4f7;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;line-height:1.65}main{width:min(100% - 32px,1500px);margin:28px auto 44px}header{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.45rem,3vw,2.3rem);line-height:1.45}h2{font-size:clamp(1.2rem,2vw,1.55rem)}.brand,.role{color:#83215e;font-weight:750}.meta{color:#4b586c;font-size:.92rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+section,nav{background:#fff;border:1px solid #dce1e8;border-radius:14px;min-width:0}
+.info{padding:16px 20px}.role{font-size:.85rem}.info p{color:#4b586c;margin-top:4px}
+.frame{display:block;width:100%;height:auto;border-block:1px solid #dce1e8}
+.controls{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px}.controls>div{display:flex;gap:8px;flex-wrap:wrap}
+button,a{font:inherit}button{cursor:pointer;border:1px solid #dce1e8;background:white;color:#222b39;padding:7px 12px;border-radius:8px}button:hover{background:#f9edf5}button:disabled{opacity:.5;cursor:default}.primary{background:#83215e;border-color:#83215e;color:#fff}.primary:hover{background:#6c154b}
+nav{padding:12px}nav h2{font-size:1rem;padding:0 8px 8px}ol{margin:0;padding:0;list-style:none}ol button{width:100%;text-align:left;font-size:.84rem;margin:2px 0;border-color:transparent;padding:5px 8px}
+[aria-current=step]{background:#f9edf5;color:#732051;border-color:#ebcce0;font-weight:750}a{color:#83215e}a:focus-visible,button:focus-visible{outline:3px solid #83215e;outline-offset:2px}
+footer{margin-top:14px;color:#4b586c;font-size:.9rem}progress{width:100%;height:5px;display:block;accent-color:#83215e}
+@media(max-width:900px){.layout{grid-template-columns:1fr}ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}
+</style>
+<main>
+<header><div><p class="brand">Polestar Services</p><h1>အလုပ်ခန့်အပ်မှု နမူနာ</h1></div><p class="meta">DEMO May Kaigo · SS-2026DEC0001 · SSW</p></header>
+<div class="layout">
+<section aria-labelledby="title">
+<div class="info" aria-live="polite"><p id="role" class="role"></p><h2 id="title"></h2><p id="instruction"></p></div>
+<progress id="progress" aria-label="လုပ်ငန်းစဉ် တိုးတက်မှု"></progress>
+<a id="original" href="#" target="_blank" rel="noopener" aria-label="မူရင်း screenshot ကို ဖွင့်ရန်"><img class="frame" id="frame" width="1440" height="1040" alt=""></a>
+<div class="controls"><div><button id="previous" type="button">ယခင်အဆင့်</button><button id="next" type="button">နောက်တစ်ဆင့်</button><button class="primary" id="play" type="button">ဆက်တိုက်ပြရန်</button></div><span id="count" class="meta"></span></div>
+</section>
+<nav aria-labelledby="steps-title"><h2 id="steps-title">လုပ်ငန်းစဉ် အဆင့်များ</h2><ol id="steps"></ol></nav>
+</div>
+<footer>စမ်းသပ်ဒေတာဖြင့် local system မှ ရိုက်ယူထားသော screenshots များ ဖြစ်ပါသည်။ အင်တာဗျူးပြီးသည့် အချိန်ကို စမ်းသပ်နာရီဖြင့် ပြထားပြီး ပြင်ပသို့ ပေးပို့ခြင်း မရှိပါ။</footer>
+</main>
+<script>
+const steps = [["01-applicant-form", "လျှောက်ထားသူ", "SSW လျှောက်လွှာ ဖြည့်ရန်", "နောက်တစ်ဆင့်တွင် ကိုယ်ရေးရာဇဝင်နှင့် သက်ဆိုင်ရာ စာရွက်စာတမ်းများ တင်သွင်းပါ။"], ["02-applicant-receipt", "လျှောက်ထားသူ", "လျှောက်လွှာ လက်ခံရရှိပြီး", "လက်ခံဖြတ်ပိုင်းတွင် လျှောက်လွှာအမှတ်ကို ကြည့်နိုင်ပါသည်။ အေဂျင်စီဝန်ထမ်းက ဆက်လက် စစ်ဆေးပါမည်။"], ["03-staff-intake", "အေဂျင်စီဝန်ထမ်း", "လျှောက်လွှာနှင့် တာဝန်ခံကို စစ်ဆေးရန်", "ပဏာမစစ်ဆေးဆဲ အခြေအနေနှင့် နောက်တစ်ဆင့်ကို လျှောက်လွှာတွင် ကြည့်ပါ။"], ["04-documents-pending", "အေဂျင်စီဝန်ထမ်း", "စာရွက်စာတမ်း စစ်ဆေးရန်", "စာရွက်စာတမ်းတစ်ခုစီအတွက် ကိုက်ညီသည့် ဖိုင်နှင့် စစ်ဆေးချက်ကို မှတ်တမ်းတင်ပါ။"], ["05-documents-verified", "အေဂျင်စီဝန်ထမ်း", "စာရွက်စာတမ်း ၈ ခု အတည်ပြုပြီး", "နိုင်ငံကူးလက်မှတ်မိတ္တူ၊ Tokutei အောင်လက်မှတ်နှင့် သီးခြား P.S.T. ကျောင်းသားအထောက်အထား ပါဝင်ပါသည်။"], ["06-cv-review-passed", "အေဂျင်စီဝန်ထမ်း", "CV သုံးသပ်ချက် · Passed", "ဝန်ထမ်းအမည်၊ အချိန်နှင့် သုံးသပ်ချက် အထောက်အထားကို မှတ်တမ်းတွင် ကြည့်နိုင်ပါသည်။"], ["07-staff-ready-to-present", "အေဂျင်စီဝန်ထမ်း", "အလုပ်ရှင်ထံ တင်ပြရန် အသင့်", "လျှောက်ထားသူ၏ အလုပ်ဖိတ်ကြားချက် လက်ခံမှုကို မှတ်တမ်းတင်ပြီး အလုပ်ရှင်ထံ တင်ပြပါ။"], ["08-employer-released-summary", "အလုပ်ရှင်", "တင်ပြထားသည့် အကျဉ်းချုပ်ကို စစ်ဆေးရန်", "အလုပ်ရှင်က အကျဉ်းချုပ်ကို ကြည့်ပြီး ဆန်ခါတင် ရွေးချယ်ပါသည်။"], ["09-employer-shortlisted-package", "အလုပ်ရှင်", "ဆန်ခါတင် ရွေးချယ်ပြီး", "အေဂျင်စီ မျှဝေထားသည့် CV package ကို ဖွင့်ကြည့်ပြီး အင်တာဗျူး တောင်းဆိုနိုင်ပါသည်။"], ["10-employer-cv-package", "အလုပ်ရှင်", "မျှဝေထားသော CV package", "အေဂျင်စီ ရွေးချယ်ထားသည့် စမ်းသပ် CV ဖိုင်ကို ဤနေရာတွင် ကြည့်နိုင်ပါသည်။"], ["11-staff-record-interview-response", "အေဂျင်စီဝန်ထမ်း", "အင်တာဗျူးချိန်ကို အတည်ပြုရန်", "လျှောက်ထားသူ၏ အကြောင်းပြန်ချက်ကို ဝန်ထမ်းက မှတ်တမ်းတင်ပါသည်။"], ["12-employer-confirmed-interview", "အလုပ်ရှင်", "အင်တာဗျူးချိန် အတည်ပြုပြီး", "အလုပ်ရှင်က အတည်ပြုထားသည့် အင်တာဗျူးချိန်ကို ကြည့်နိုင်ပါသည်။"], ["13-employer-submit-passed", "အလုပ်ရှင်", "အင်တာဗျူးရလဒ် · Passed တင်ရန်", "အင်တာဗျူးပြီးသည့်နောက် သက်ဆိုင်ရာ ရလဒ်ကို အလုပ်ရှင်က တင်သွင်းပါသည်။"], ["14-staff-verify-employer-result", "အေဂျင်စီဝန်ထမ်း", "တင်သွင်းထားသော ရလဒ်ကို စစ်ဆေးရန်", "ဝန်ထမ်းက သက်ဆိုင်ရာ အင်တာဗျူးအတွက် အလုပ်ရှင်၏ Passed ရလဒ်ကို အတည်ပြုပါသည်။"], ["15-staff-passed-handoff-pending", "အေဂျင်စီဝန်ထမ်း", "အင်တာဗျူး · Passed အတည်ပြုပြီး", "အေဂျင်စီ လုပ်ငန်းစဉ် ပြီးဆုံးပြီး PST Gakuen သို့ လွှဲပြောင်းရန် စောင့်ဆိုင်းနေပါသည်။"], ["16-employer-interview-passed", "အလုပ်ရှင်", "အလုပ်ရှင်မြင်ရသည့် နောက်ဆုံးရလဒ်", "အင်တာဗျူး Passed အခြေအနေကို အလုပ်ရှင်ဘက်တွင် ကြည့်နိုင်ပါသည်။"]];
+const el = (id) => document.getElementById(id);
+const format = new Intl.NumberFormat('my', {numberingSystem:'mymr'});
+let current = 0;
+let timer;
+const buttons = steps.map((step, index) => {
+  const li = document.createElement('li');
+  const button = document.createElement('button');
+  button.textContent = format.format(index + 1) + ' · ' + step[2];
+  button.addEventListener('click', () => { stop(); show(index); });
+  li.append(button);
+  el('steps').append(li);
+  return button;
+});
+function show(index) {
+  current = index;
+  const [file, role, title, instruction] = steps[current];
+  const path = file + '.png';
+  el('role').textContent = role;
+  el('title').textContent = title;
+  el('instruction').textContent = instruction;
+  el('frame').src = path;
+  el('frame').alt = title;
+  el('original').href = path;
+  el('progress').max = steps.length;
+  el('progress').value = current + 1;
+  el('count').textContent = format.format(current + 1) + ' / ' + format.format(steps.length);
+  el('previous').disabled = current === 0;
+  el('next').disabled = current === steps.length - 1;
+  buttons.forEach((button, position) => position === current ? button.setAttribute('aria-current','step') : button.removeAttribute('aria-current'));
+}
+function stop() {
+  clearInterval(timer);
+  timer = undefined;
+  el('play').textContent = 'ဆက်တိုက်ပြရန်';
+}
+el('previous').onclick = () => { stop(); if (current > 0) show(current-1); };
+el('next').onclick = () => { stop(); if (current < steps.length-1) show(current+1); };
+el('play').onclick = () => {
+  if (timer) return stop();
+  if (current === steps.length-1) show(0);
+  el('play').textContent = 'ခေတ္တရပ်ရန်';
+  timer = setInterval(() => current === steps.length-1 ? stop() : show(current+1), 6500);
+};
+show(0);
+</script>
+</html>

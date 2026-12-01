@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>အလုပ်ခန့်အပ်မှု လုပ်ငန်းစဉ် · Polestar Services</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7f5f4;
+      --surface: #fff;
+      --ink: #272333;
+      --muted: #595564;
+      --line: #e7e0e5;
+      --accent: #86205e;
+      --accent-soft: #f9edf5;
+      --dark: #292133;
+      --dark-muted: #e0d4e0;
+      --pink: #f6a8d7;
+      --radius: 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.55; }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .page { max-width: 1140px; margin: 0 auto; padding: clamp(24px, 5vw, 52px) clamp(16px, 4vw, 40px) 48px; }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .brand { margin: 0 0 6px; color: var(--accent); font-size: 14px; font-weight: 750; }
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -.045em; }
+    .path-control { display: grid; gap: 5px; font-size: 14px; font-weight: 700; }
+    select { max-width: 100%; min-height: 44px; padding: 8px 32px 8px 12px; background: var(--surface); color: var(--ink); border: 1px solid #bdb1bc; border-radius: 10px; }
+    .workflow { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+    .viewer, .timeline { min-width: 0; border-radius: var(--radius); }
+    .viewer { background: var(--dark); color: white; overflow: hidden; }
+    .scene { min-height: 330px; padding: clamp(22px, 4vw, 36px); }
+    .scene-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .role { display: inline-block; padding: 4px 10px; border: 1px solid #916686; background: #49344b; color: #ffe3f5; border-radius: 999px; font-size: 13px; font-weight: 720; }
+    .stage { color: var(--dark-muted); font-size: 14px; font-weight: 650; }
+    .scene h2 { margin: 18px 0 10px; font-size: clamp(27px, 4.3vw, 43px); letter-spacing: -.035em; line-height: 1.12; }
+    .scene p { margin: 0; font-size: clamp(16px, 2vw, 18px); max-width: 56ch; }
+    .details { margin: 16px 0 0; padding-inline-start: 21px; color: var(--dark-muted); font-size: 15px; }
+    .details li + li { margin-top: 6px; }
+    .details li::marker { color: var(--pink); }
+    .next { border-top: 1px solid #584b5f; margin: 20px 0 0; padding-top: 14px; }
+    .next dt { color: var(--pink); font-size: 13px; font-weight: 750; }
+    .next dd { margin: 2px 0 0; color: white; font-size: 15px; }
+    .controls { display: grid; gap: 10px; padding: 15px clamp(22px, 4vw, 36px) 20px; background: #352a3e; border-top: 1px solid #584b5f; }
+    .progress-row { display: flex; align-items: center; gap: 14px; }
+    .step-count { color: var(--dark-muted); margin: 0; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    progress { width: 100%; min-width: 0; height: 6px; appearance: none; color: var(--pink); background: #5d5064; border: 0; border-radius: 6px; overflow: hidden; }
+    progress::-webkit-progress-bar { background: #5d5064; }
+    progress::-webkit-progress-value { background: var(--pink); transition: width .28s ease; }
+    progress::-moz-progress-bar { background: var(--pink); }
+    .playback { display: flex; flex-wrap: wrap; gap: 8px; }
+    .playback button { min-height: 42px; padding: 7px 14px; border: 1px solid #9c8ba3; border-radius: 8px; background: transparent; color: white; cursor: pointer; font-weight: 700; }
+    .playback button:focus-visible { outline-color: var(--pink); }
+    .playback button:hover:not(:disabled) { background: #514257; }
+    .playback .play { background: var(--pink); color: #31172b; border-color: var(--pink); min-width: 90px; }
+    .playback .play:hover { background: #ffc5e7; }
+    .playback button:disabled { opacity: .46; cursor: default; }
+    .timeline { background: var(--surface); border: 1px solid var(--line); padding: 17px 14px 14px; }
+    .timeline h2 { margin: 0 8px 12px; font-size: 18px; letter-spacing: -.018em; }
+    .timeline ol { padding: 0; margin: 0; list-style: none; }
+    .timeline li { position: relative; }
+    .timeline li:not(:last-child)::after {
+      content: ""; position: absolute; left: 25px; top: 32px; bottom: -7px;
+      width: 2px; background: #e8dfe6; pointer-events: none;
+    }
+    .timeline li.done:not(:last-child)::after { background: #bd7ca5; }
+    .timeline button { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 9px; align-items: center; width: 100%; min-height: 43px; padding: 7px 11px 7px 13px; text-align: left; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 9px; cursor: pointer; }
+    .timeline button:hover { background: #faf5f9; }
+    .timeline button[aria-current="step"] { background: var(--accent-soft); border-color: #ecd2e3; color: #6e184d; font-weight: 750; }
+    .number { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f0ebf0; color: #62576a; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .done .number { background: #eddaea; color: #703052; }
+    [aria-current="step"] .number { background: var(--accent); color: white; }
+    .step-name { overflow-wrap: anywhere; font-size: 14px; }
+    .checklist { margin-top: 16px; padding: clamp(16px, 3vw, 24px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .checklist-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+    .checklist h3 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .document-count { color: var(--accent); font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .checklist-options { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 12px; color: var(--ink); font-size: 14px; }
+    .program-picker { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .checklist input[type="checkbox"] { flex: 0 0 auto; inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); }
+    .checklist input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .checklist-option, .document-list label { display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer; }
+    .document-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--line); }
+    .document-list li + li { border-top: 1px solid var(--line); }
+    .document-list label { padding: 6px 0; font-size: 15px; }
+    .document-list label:has(input:checked) { color: var(--accent); }
+    .document-list small { margin-inline-start: 4px; color: var(--muted); font-size: 13px; }
+    .document-guide { border-top: 1px solid var(--line); margin-top: 8px; }
+    .document-guide summary { display: list-item; padding: 10px 0; color: var(--accent); cursor: pointer; font-size: 15px; font-weight: 750; }
+    .document-guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .document-guide dl { margin: 4px 0 0; }
+    .document-guide dl > div { padding: 10px 0; border-top: 1px solid var(--line); }
+    .document-guide dt { font-size: 15px; font-weight: 750; }
+    .document-guide dd { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+    @media (max-width: 720px) {
+      .workflow { grid-template-columns: 1fr; }
+      .timeline { padding-top: 14px; }
+      .scene { min-height: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+
+    /* Allow space for Myanmar script and longer translated labels. */
+    :root { font-family: "Myanmar Sangam MN", "Noto Sans Myanmar", "Myanmar Text", system-ui, sans-serif; }
+    body { line-height: 1.75; }
+    h1 { font-size: clamp(27px, 4.6vw, 46px); line-height: 1.4; letter-spacing: 0; }
+    .page-header { align-items: center; }
+    .path-control { width: min(100%, 17rem); min-width: 0; }
+    .scene h2 { font-size: clamp(22px, 3.5vw, 36px); line-height: 1.45; letter-spacing: 0; }
+    .timeline h2, .checklist h3 { letter-spacing: 0; }
+    .number { line-height: 1; }
+    @media (max-width: 390px) {
+      .controls { padding-inline: 16px; }
+      .playback button { padding-inline: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <p class="brand">Polestar Services</p>
+        <h1>အလုပ်ခန့်အပ်မှု လုပ်ငန်းစဉ်</h1>
+      </div>
+      <label class="path-control">
+        <span>စမ်းသပ်မည့် အခြေအနေ</span>
+        <select id="path">
+          <option value="passed">အင်တာဗျူး · Passed</option>
+          <option value="screeningFailed">CV သုံးသပ်ချက် · Not passed</option>
+          <option value="applicantDeclined">လျှောက်ထားသူက အလုပ်ကို ငြင်းပယ်</option>
+          <option value="notSelected">အလုပ်ရှင်က မရွေးချယ်</option>
+          <option value="interviewFailed">အင်တာဗျူး · Not passed</option>
+        </select>
+      </label>
+    </header>
+
+    <div class="workflow">
+      <div>
+        <section class="viewer" aria-label="လုပ်ငန်းစဉ်၏ လက်ရှိအဆင့်">
+          <article class="scene" id="scene" aria-labelledby="step-title">
+            <div class="scene-meta">
+              <span class="role" id="role">လျှောက်ထားသူ</span>
+              <span class="stage" id="stage">လျှောက်လွှာ</span>
+            </div>
+            <h2 id="step-title">လျှောက်လွှာ တင်သွင်းရန်</h2>
+            <p id="description">CV ဖောင်ကို လိုအပ်သော စာရွက်စာတမ်းများနှင့်အတူ တင်သွင်းပါ။</p>
+            <ul class="details" id="details" hidden></ul>
+            <dl class="next" id="next-actor">
+              <dt>နောက်တစ်ဆင့် ဆောင်ရွက်မည့်သူ</dt>
+              <dd id="next-action">အေဂျင်စီ ဝန်ထမ်း · စာရွက်စာတမ်း စစ်ဆေးရန်</dd>
+            </dl>
+          </article>
+          <div class="controls">
+            <div class="progress-row">
+              <progress id="progress" aria-label="လုပ်ငန်းစဉ် တိုးတက်မှု" max="10" value="1"></progress>
+              <p class="step-count" id="step-count" role="status">အဆင့် ၁ / ၁၀</p>
+            </div>
+            <div class="playback">
+              <button class="play" id="play" type="button">စတင်ပြသရန်</button>
+              <button id="previous" type="button" disabled>ယခင်အဆင့်</button>
+              <button id="next" type="button">နောက်တစ်ဆင့်</button>
+            </div>
+          </div>
+        </section>
+        <section class="checklist" id="document-checklist" aria-labelledby="checklist-heading" hidden>
+          <header class="checklist-heading">
+            <h3 id="checklist-heading">စာရွက်စာတမ်း စစ်ဆေးစာရင်း</h3>
+            <output class="document-count" id="document-count" aria-live="polite">၇ ခုအနက် ၀ ခု အတည်ပြုပြီး</output>
+          </header>
+          <div class="checklist-options">
+            <label class="program-picker">
+              <span>အစီအစဉ်</span>
+              <select id="checklist-program">
+                <option value="SSW">SSW</option>
+                <option value="TIT">TITP</option>
+                <option value="Work Visa">အလုပ်ဗီဇာ</option>
+              </select>
+            </label>
+            <label class="checklist-option"><input type="checkbox" id="checklist-student"> P.S.T. ကျောင်းသား/ကျောင်းသူ</label>
+          </div>
+          <ul class="document-list" id="document-list" role="list">
+            <li><label><input type="checkbox" id="check-cv"> ကိုယ်ရေးရာဇဝင် (CV)</label></li>
+            <li><label><input type="checkbox" id="check-photo"> ကိုယ်ရေးဓာတ်ပုံ</label></li>
+            <li><label><input type="checkbox" id="check-identity"> မှတ်ပုံတင်</label></li>
+            <li><label><input type="checkbox" id="check-passport"> နိုင်ငံကူးလက်မှတ်မိတ္တူ</label></li>
+            <li><label><input type="checkbox" id="check-household"> အိမ်ထောင်စုစာရင်း</label></li>
+            <li><label><input type="checkbox" id="check-japanese"> ဂျပန်စာ အောင်လက်မှတ်</label></li>
+            <li id="checklist-tokutei"><label><input type="checkbox" id="check-tokutei"> <span>Tokutei ကျွမ်းကျင်မှု အောင်လက်မှတ် <small>SSW အတွက်သာ</small></span></label></li>
+            <li id="checklist-enrollment" hidden><label><input type="checkbox" id="check-enrollment"> <span>ကျောင်းတက်ရောက်ကြောင်း အထောက်အထား <small>P.S.T. ကျောင်းသား/ကျောင်းသူများအတွက်သာ</small></span></label></li>
+          </ul>
+          <details class="document-guide">
+            <summary>စာရွက်စာတမ်းအသေးစိတ်</summary>
+            <dl>
+              <div><dt>ကိုယ်ရေးရာဇဝင် (CV)</dt><dd>အမည်၊ ပညာရေးနှင့် အလုပ်အတွေ့အကြုံကို လျှောက်လွှာပါ အချက်အလက်များနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။</dd></div>
+              <div><dt>ကိုယ်ရေးဓာတ်ပုံ</dt><dd>လျှောက်ထားသူ၏ မျက်နှာကို ရှင်းလင်းစွာ မြင်ရကြောင်း စစ်ဆေးပါ။</dd></div>
+              <div><dt>မှတ်ပုံတင်</dt><dd>တင်ထားသော မိတ္တူကို ဖတ်ရှုနိုင်ကြောင်းနှင့် အမည်၊ မွေးသက္ကရာဇ်တို့ လျှောက်လွှာနှင့် ကိုက်ညီကြောင်း စစ်ဆေးပါ။</dd></div>
+              <div><dt>နိုင်ငံကူးလက်မှတ်မိတ္တူ</dt><dd>အချက်အလက်စာမျက်နှာကို ဖတ်ရှုနိုင်ကြောင်း စစ်ပါ။ အမည်နှင့် မွေးသက္ကရာဇ်ကို လျှောက်လွှာနှင့် တိုက်ဆိုင်ပြီး သက်တမ်းကုန်ဆုံးရက်ကို စစ်ဆေးပါ။</dd></div>
+              <div><dt>အိမ်ထောင်စုစာရင်း</dt><dd>တင်ထားသော စာမျက်နှာများ ရှင်းလင်းပြီး လျှောက်ထားသူ၏ အမည် ပါဝင်ကြောင်း စစ်ဆေးပါ။</dd></div>
+              <div><dt>ဂျပန်စာ အောင်လက်မှတ်</dt><dd>အမည်၊ စာမေးပွဲအမျိုးအစားနှင့် ရရှိထားသော အဆင့်ကို CV နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။</dd></div>
+              <div id="guide-tokutei"><dt>Tokutei ကျွမ်းကျင်မှု အောင်လက်မှတ်</dt><dd>လျှောက်ထားသူ၏ အမည်နှင့် အောင်လက်မှတ်ပါ လုပ်ငန်းနယ်ပယ်သည် SSW လျှောက်လွှာနှင့် ကိုက်ညီကြောင်း စစ်ဆေးပါ။</dd></div>
+              <div id="guide-enrollment" hidden><dt>ကျောင်းတက်ရောက်ကြောင်း အထောက်အထား</dt><dd>လျှောက်ထားသူ၏ အမည်နှင့် P.S.T. ကျောင်းအမည် ပါဝင်သည့် သီးခြားတက်ရောက်မှု အထောက်အထားကို စစ်ဆေးပါ။</dd></div>
+            </dl>
+          </details>
+        </section>
+      </div>
+
+      <nav class="timeline" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">လုပ်ဆောင်ရမည့် အဆင့်များ</h2>
+        <ol id="steps" role="list"></ol>
+      </nav>
+    </div>
+    <noscript><p>လုပ်ငန်းစဉ်ကို ကြည့်ရန် JavaScript ကို ဖွင့်ပါ။</p></noscript>
+  </main>
+
+  <script>
+    const submission = {
+      title: "လျှောက်လွှာ တင်သွင်းရန်", role: "လျှောက်ထားသူ", stage: "လျှောက်လွှာ",
+      description: "CV ဖောင်ကို လိုအပ်သော စာရွက်စာတမ်းများနှင့်အတူ တင်သွင်းပါ။ လက်ခံဖြတ်ပိုင်းတွင် လျှောက်လွှာအမှတ်ကို ကြည့်နိုင်ပါသည်။",
+      details: ["ဌာန မသတ်မှတ်ရသေးပါက လျှောက်လွှာလက်ခံသည့် ဝန်ထမ်းက “ဌာနသတ်မှတ်ရန်” စာရင်းမှ ဌာနတစ်ခု သတ်မှတ်ပေးပါမည်။"]
+    };
+    const documents = {
+      title: "စာရွက်စာတမ်း စစ်ဆေးရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "ပဏာမစစ်ဆေးဆဲ",
+      description: "system ရှိ စာရွက်စာတမ်းတစ်ခုချင်းစီကို အောက်ပါစာရင်းအတိုင်း စစ်ဆေးပြီး အတည်ပြုပါ။",
+      details: ["CV သုံးသပ်ချက် မတင်မီ “စာရွက်စာတမ်းအသေးစိတ်” တွင် စစ်ဆေးရမည့်အချက်များကို ကြည့်ပါ။"]
+    };
+    const hrPassed = {
+      title: "CV သုံးသပ်ချက် မှတ်တမ်းတင်ရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "ပဏာမစစ်ဆေးဆဲ",
+      description: "CV သုံးသပ်ချက်တွင် “မှတ်ချက်ထည့်ရန်” ကို နှိပ်ပါ။ “Passed” ကို ရွေးပြီး သုံးသပ်ချက်အတွက် အထောက်အထား ထည့်ပါ။",
+      details: ["အေဂျင်စီက သင့်တော်သော အလုပ်နှင့် ချိတ်ဆက်နေစဉ် လျှောက်လွှာသည် “ပဏာမစစ်ဆေးဆဲ” အဆင့်တွင် ရှိနေပါမည်။"]
+    };
+    const hrFailed = {
+      title: "CV သုံးသပ်ချက် · Not passed", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "စောင့်ဆိုင်းဆဲ",
+      description: "“Not passed” ကို ရွေးပြီး အကြောင်းရင်းနှင့် ပြန်လည်စစ်ဆေးရန် လိုအပ်သည့် အချက်များကို မှတ်တမ်းတင်ပါ။"
+    };
+    const invitation = {
+      title: "အလုပ်ခေါ်ယူမှုနှင့် ချိတ်ဆက်ပြီး အကြောင်းပြန်ချက် မှတ်တမ်းတင်ရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "ပဏာမစစ်ဆေးဆဲ",
+      description: "အတည်ပြုထားသော အလုပ်ခေါ်ယူမှု တစ်ခုနှင့် ချိတ်ဆက်ပါ။ အလုပ်ဖိတ်ကြားချက်ကို ပြင်ဆင်ပြီး လျှောက်ထားသူက လက်ခံကြောင်း အတည်ပြုသည့်အခါ မှတ်တမ်းတင်ပါ။"
+    };
+    const declined = {
+      title: "လျှောက်ထားသူ ငြင်းပယ်ကြောင်း မှတ်တမ်းတင်ရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "ပဏာမစစ်ဆေးဆဲ",
+      description: "ဤအလုပ်ခေါ်ယူမှုအတွက် “ငြင်းပယ်ပြီး” ဟု မှတ်တမ်းတင်ပါ။ ဤအလုပ်အတွက် ချိတ်ဆက်မှုကို ရပ်ဆိုင်းပါမည်။"
+    };
+    const present = {
+      title: "လျှောက်ထားသူကို အလုပ်ရှင်ထံ တင်ပြရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "အလုပ်ရှင် စိစစ်ခြင်း",
+      description: "တာဝန်ခံဝန်ထမ်း သတ်မှတ်ထားပြီး CV သုံးသပ်ချက်တွင် “Passed” ဖြစ်ပြီး လျှောက်ထားသူက အလုပ်ဖိတ်ကြားချက်ကို လက်ခံပြီးလျှင် အလုပ်ရှင်ထံ တင်ပြပါ။"
+    };
+    const request = {
+      title: "ဆန်ခါတင်ရွေးချယ်ပြီး အင်တာဗျူး တောင်းဆိုရန်", role: "အလုပ်ရှင်", stage: "အလုပ်ရှင် စိစစ်ခြင်း",
+      description: "အေဂျင်စီတင်ပြထားသော အကျဉ်းချုပ်ကို ကြည့်ပြီး ဆန်ခါတင် ရွေးချယ်ပါ။ အင်တာဗျူးရက်နှင့် အချိန်ကို ဂျပန်စံတော်ချိန်ဖြင့် သတ်မှတ်ပါ။",
+      details: ["ဆန်ခါတင် ရွေးချယ်ပြီးလျှင် အေဂျင်စီက CV နှင့် ဆက်စပ်စာရွက်စာတမ်းများကို မျှဝေနိုင်ပါသည်။"]
+    };
+    const notSelected = {
+      title: "မရွေးချယ်ကြောင်း မှတ်တမ်းတင်ရန်", role: "အလုပ်ရှင်", stage: "အလုပ်ရှင် စိစစ်ခြင်း",
+      description: "လျှောက်ထားသူကို ဤအလုပ်ခေါ်ယူမှု၏ “မရွေးချယ်” စာရင်းတွင် ပြပါမည်။ “ပြန်လည်သုံးသပ်ရန်” ဖြင့် စိစစ်မှုကို ပြန်ဖွင့်နိုင်ပါသည်။"
+    };
+    const confirm = {
+      title: "အင်တာဗျူးချိန် အတည်ပြုရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "အင်တာဗျူးဖြေဆိုဆဲ",
+      description: "အဆိုပြုထားသော အင်တာဗျူးချိန်ကို လျှောက်ထားသူနှင့် တိုက်ဆိုင်စစ်ဆေးပြီး သဘောတူကြောင်း မှတ်တမ်းတင်ပါ။"
+    };
+    const result = {
+      title: "အင်တာဗျူးရလဒ် တင်သွင်းရန်", role: "အလုပ်ရှင်", stage: "အင်တာဗျူးဖြေဆိုဆဲ",
+      description: "အင်တာဗျူးပြီးသည့်အခါ သက်ဆိုင်ရာ အင်တာဗျူးအတွက် “Passed” သို့မဟုတ် “Not passed” ဟု တင်သွင်းပါ။",
+      details: ["လုပ်ပိုင်ခွင့်ရှိသော အေဂျင်စီဝန်ထမ်းကလည်း ရလဒ်ကို တိုက်ရိုက် မှတ်တမ်းတင်နိုင်ပါသည်။"]
+    };
+    const pass = {
+      title: "အင်တာဗျူးရလဒ် · Passed အတည်ပြုရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "အင်တာဗျူး · Passed",
+      description: "သက်ဆိုင်ရာ အင်တာဗျူး၏ ရလဒ်ကို စစ်ဆေးအတည်ပြုပါ။ “Passed” ရလဒ်ကို အတည်ပြုပြီးလျှင် အလုပ်ခန့်အပ်မှု လုပ်ငန်းစဉ် ပြီးဆုံးပြီး PST Gakuen တွင် စာရင်းသွင်းရန် မူကြမ်း တစ်ခု ဖန်တီးပါမည်။"
+    };
+    const fail = {
+      title: "အင်တာဗျူးရလဒ် · Not passed အတည်ပြုရန်", role: "အေဂျင်စီ ဝန်ထမ်း", stage: "စောင့်ဆိုင်းဆဲ သို့မဟုတ် ပယ်ချပြီး",
+      description: "သက်ဆိုင်ရာ အင်တာဗျူး၏ ရလဒ်ကို စစ်ဆေးအတည်ပြုပါ။ အင်တာဗျူးရလဒ် “Not passed” ပထမ သုံးကြိမ်တွင် “စောင့်ဆိုင်းဆဲ” ဖြစ်ပါမည်။ စတုတ္ထအကြိမ်တွင် “ပယ်ချပြီး” ဖြစ်ပါမည်။"
+    };
+    const registration = {
+      title: "စာရင်းသွင်းခြင်း အပြီးသတ်ရန်", role: "PST Gakuen စီမံခန့်ခွဲသူ", stage: "PST Gakuen",
+      description: "လွှဲပြောင်းရရှိထားသော စာရင်းသွင်းမူကြမ်းကို ဖွင့်ပါ။ ကျန်ရှိသည့် လိုအပ်သော အချက်အလက်များကို ဖြည့်ပြီး စာရင်းသွင်းခြင်းကို အပြီးသတ်ပါ။"
+    };
+
+    const screening = [submission, documents];
+    const match = [...screening, hrPassed, invitation, present];
+    const interview = [...match, request, confirm, result];
+    const paths = {
+      passed: [...interview, pass, registration],
+      screeningFailed: [...screening, hrFailed],
+      applicantDeclined: [...screening, hrPassed, declined],
+      notSelected: [...match, notSelected],
+      interviewFailed: [...interview, fail]
+    };
+
+    const ui = Object.fromEntries([
+      "path", "scene", "role", "stage", "step-title", "description", "details",
+      "next-actor", "next-action", "progress", "step-count", "play", "previous",
+      "next", "steps", "document-checklist", "document-count", "document-list",
+      "checklist-program", "checklist-student", "checklist-tokutei", "checklist-enrollment", "guide-tokutei", "guide-enrollment"
+    ].map(id => [id, document.getElementById(id)]));
+
+    let steps = paths.passed;
+    let current = 0;
+    let playing = false;
+    let timer;
+    let sceneTransition;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const count = new Intl.NumberFormat("my", { numberingSystem: "mymr" });
+
+    function updateControls() {
+      ui.previous.disabled = current === 0;
+      ui.next.disabled = current === steps.length - 1;
+      ui.play.textContent = playing ? "ခေတ္တရပ်ရန်" : ui.next.disabled ? "အစမှ ပြန်ပြရန်" : "စတင်ပြသရန်";
+    }
+
+    function showStep(index, animate = true) {
+      current = index;
+      const step = steps[current];
+      ui["document-checklist"].hidden = step !== documents;
+      ui.role.textContent = step.role;
+      ui.stage.textContent = step.stage;
+      ui["step-title"].textContent = step.title;
+      ui.description.textContent = step.description;
+      ui.details.replaceChildren(...(step.details || []).map(text => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+      }));
+      ui.details.hidden = ui.details.children.length === 0;
+
+      const following = steps[current + 1];
+      ui["next-actor"].hidden = !following;
+      ui["next-action"].textContent = following ? `${following.role} · ${following.title}` : "";
+      ui.progress.max = steps.length;
+      ui.progress.value = current + 1;
+      ui["step-count"].textContent = `အဆင့် ${count.format(current + 1)} / ${count.format(steps.length)}`;
+      Array.from(ui.steps.children).forEach((item, stepIndex) => {
+        const button = item.firstElementChild;
+        item.classList.toggle("done", stepIndex < current);
+        if (stepIndex === current) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      updateControls();
+
+      sceneTransition?.cancel();
+      if (animate && !reducedMotion.matches && ui.scene.animate) {
+        sceneTransition = ui.scene.animate([{ opacity: .48, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 250, easing: "ease-out" });
+      }
+    }
+
+    function updateChecklist() {
+      const isSsw = ui["checklist-program"].value === "SSW";
+      const isStudent = ui["checklist-student"].checked;
+      ui["checklist-tokutei"].hidden = ui["guide-tokutei"].hidden = !isSsw;
+      ui["checklist-enrollment"].hidden = ui["guide-enrollment"].hidden = !isStudent;
+      const applicable = Array.from(ui["document-list"].children).filter(row => !row.hidden);
+      const verified = applicable.filter(row => row.querySelector("input").checked).length;
+      ui["document-count"].textContent = `${count.format(applicable.length)} ခုအနက် ${count.format(verified)} ခု အတည်ပြုပြီး`;
+    }
+
+    function stopPlayback() {
+      clearTimeout(timer);
+      playing = false;
+      updateControls();
+    }
+
+    function scheduleNext() {
+      timer = setTimeout(() => {
+        showStep(current + 1);
+        if (current === steps.length - 1) stopPlayback();
+        else scheduleNext();
+      }, 6500);
+    }
+
+    function selectStep(index) {
+      stopPlayback();
+      showStep(index);
+    }
+
+    function setupPath() {
+      stopPlayback();
+      steps = paths[ui.path.value];
+      ui.steps.replaceChildren(...steps.map((step, index) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        const number = document.createElement("span");
+        const name = document.createElement("span");
+        button.type = "button";
+        number.className = "number";
+        number.setAttribute("aria-hidden", "true");
+        number.textContent = count.format(index + 1);
+        name.className = "step-name";
+        name.textContent = step.title;
+        button.append(number, name);
+        button.addEventListener("click", () => selectStep(index));
+        item.append(button);
+        return item;
+      }));
+      showStep(0, false);
+    }
+
+    reducedMotion.addEventListener("change", event => {
+      if (event.matches) sceneTransition?.cancel();
+    });
+    ui["document-checklist"].addEventListener("focusin", stopPlayback);
+    ui["document-checklist"].addEventListener("change", updateChecklist);
+    ui.path.addEventListener("change", setupPath);
+    ui.previous.addEventListener("click", () => selectStep(current - 1));
+    ui.next.addEventListener("click", () => selectStep(current + 1));
+    ui.play.addEventListener("click", () => {
+      if (playing) {
+        stopPlayback();
+        return;
+      }
+      if (current === steps.length - 1) showStep(0);
+      playing = true;
+      updateControls();
+      scheduleNext();
+    });
+    setupPath();
+    updateChecklist();
+  </script>
+</body>
+</html>
